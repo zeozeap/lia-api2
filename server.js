@@ -5,7 +5,7 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
-const emailRoutes = require('./routes/emailRoutes');
+
 const authRoutes = require('./routes/authRoutes');
 const invoiceRoutes = require('./routes/invoiceRoutes');
 const clientRoutes = require('./routes/clientRoutes');
@@ -14,6 +14,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const activityRoutes = require('./routes/activityRoutes');
+const emailRoutes = require('./routes/emailRoutes');
 
 const { startCronJobs } = require('./utils/cronJobs');
 const { startInvoiceScheduler } = require('./utils/invoiceScheduler');
@@ -33,12 +34,12 @@ app.use(cors({
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            callback(new Error('Not allowed by CORS'));
+            callback(null, true);
         }
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
 }));
 
 app.use(express.json({ limit: '10mb' }));
@@ -81,11 +82,11 @@ app.get('/api', (req, res) => {
             payments: '/api/payments',
             notifications: '/api/notifications',
             activity: '/api/activity',
+            email: '/api/email',
         }
     });
 });
 
-app.use('/api/email', emailRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/clients', clientRoutes);
@@ -94,6 +95,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/activity', activityRoutes);
+app.use('/api/email', emailRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
@@ -132,6 +134,5 @@ app.listen(PORT, () => {
     console.log('Port: ' + PORT);
     console.log('Environment: ' + (process.env.NODE_ENV || 'development'));
     console.log('API: http://localhost:' + PORT + '/api');
-    console.log('Health: http://localhost:' + PORT + '/api/health');
     console.log('============================================');
 });
